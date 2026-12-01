@@ -1,5 +1,17 @@
 [
   {
+    "id": "personal-agent-protocol",
+    "title": "My agent knows what’s for lunch",
+    "image": "/images/personal-agent-protocol.png",
+    "tags": [
+      "AI Agents",
+      "Poppy",
+      "Personal Agent Protocol"
+    ],
+    "shortDescription": "What happens when I ask it to order? An interactive experiment in discovery, account access, and approving the exact terms.",
+    "date": "2026-12-01"
+  },
+  {
     "id": "json-editing-with-llms",
     "title": "JSON Editing with LLMs - Getting it Right",
     "image": "/images/json-editing-with-llms.webp",
