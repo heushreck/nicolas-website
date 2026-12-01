@@ -1,15 +1,15 @@
 ---
-title: My agent knows what’s for lunch
-description: An interactive explanation of Poppy, the Personal Agent Protocol, from fetching a lunch menu to approving an order. Inspect what the agent sends and change the conditions yourself.
+title: Could my agent handle the support chat?
+description: "An interactive Poppy conversation: a personal agent handles delivery support, asks follow-up questions, waits, and continues when a human joins."
 aside: false
 pageClass: poppy-article
 head:
   - - meta
     - property: og:title
-      content: My agent knows what’s for lunch | Nicolas Neudeck
+      content: Could my agent handle the support chat? | Nicolas Neudeck
   - - meta
     - property: og:description
-      content: What happens when I ask it to order? Try a small interactive Poppy experiment and inspect what a personal agent would send.
+      content: Try an agent-to-agent support conversation, including account consent and the wait for a human.
   - - meta
     - property: og:image
       content: https://nicolasneudeck.com/images/personal-agent-protocol.png
@@ -28,56 +28,52 @@ head:
 ---
 
 <script setup>
-import LunchDemo from '../../components/poppy/LunchDemo.vue'
+import SupportDemo from '../../components/poppy/SupportDemo.vue'
 import '../../components/poppy/article.css'
 </script>
 
-<div class="article-eyebrow">A small experiment in delegation · 1 December 2026</div>
+<div class="article-eyebrow">Personal Agent Protocol · 1 December 2026</div>
 
-# My agent knows what’s for lunch
+# Could my agent handle the support chat?
 
-<p class="article-deck">What happens when I ask it to order?</p>
+<p class="article-deck">An agent-to-agent conversation, including the wait for a human.</p>
 
-<nav class="article-shortcuts" aria-label="Jump into the article"><a href="#lunch-demo">Try the demo ↓</a><a href="#what-my-agent-would-send">Go to the technical explanation</a></nav>
+<nav class="article-shortcuts" aria-label="Jump into the article"><a href="#support-demo">Try the demo ↓</a><a href="#what-the-protocol-carries">Go to the technical explanation</a></nav>
 
-I use Instinct to send me the daily menu from a local restaurant because they only post it on Instagram, and I don’t have Instagram. It saves me opening an account just to find out what’s for lunch.
+My personal agent already sends me the daily menu from a restaurant that only posts on Instagram, which I don’t have. The next thing I’d like to delegate is the conversation that sometimes comes after ordering.
 
-At [Sierra](https://sierra.ai), I build agents for large enterprises in DACH, where we spend a lot of time making conversations useful and natural for humans. Using a personal agent myself has made me wonder how much of that conversation I’d still want if my agent were talking to the business for me.
+I spent last summer in London, ordered quite a bit of food through different apps, and dealt with their support chatbots. Getting a receipt, passing on delivery instructions, or following up on an order are all things I’d happily let my agent handle if it had the right access and context.
 
-[Poppy, the Personal Agent Protocol](https://personalagentprotocol.org/), describes how that interaction can work across a company’s APIs, website, and agent. After seeing [Marc Puig’s PoppyLab](https://poppylab.dev), I built this smaller experiment around my lunch habit. The restaurant below is fictional; my actual restaurant and Instinct setup aren’t connected to it.
+At [Sierra](https://sierra.ai), I build agents for large enterprises in DACH. We put a lot of care into how they talk to people, but I also want them to work well when a customer sends their own agent. [Poppy, the Personal Agent Protocol](https://personalagentprotocol.org/), includes a conversation interface for exactly that. It also covers APIs and websites; here I’m focusing on talking to the company’s support agent.
 
-<div class="try-note"><strong>Try it:</strong> send the lunch request, allow demo access, then raise the price before approving. Open “What does the agent send?” to inspect the requests.</div>
+<div class="try-note"><strong>Try it:</strong> ask your agent to review a late delivery, allow access, and follow the conversation through to a human. Borough Delivery and all case details below are fictional.</div>
 
-<LunchDemo />
+<SupportDemo />
 
-## Where I’d want my agent to ask
+## What I’d delegate
 
-Fetching a public menu doesn’t need my restaurant account. Ordering on my account does, but granting that access shouldn’t mean accepting whatever order the agent proposes. In this example, I’ve asked to review the item, total, and pickup time before anything is ordered.
+The agent can explain the request, answer questions from the order context, and wait for a reply. If it doesn’t know whether every item arrived, it asks me. That is a useful interruption; repeatedly supplying the order number isn’t.
 
-That becomes useful when the price changes. An approval for €12.50 shouldn’t turn into an order for €14.50 because the restaurant updated its menu while I was deciding. The demo refuses the old approval, shows the new terms, and keeps the order count at zero until I approve again.
+In this example, the company’s automated agent gathers the details, but a human colleague has to decide whether to offer goodwill credit. My agent waits, recognizes when that person joins, and gives them a short recap. The conversation history remains available, so it doesn’t have to restart the case. It brings me the result once the company confirms it.
 
-You can also revoke access or retry a completed order. Revocation prevents further account requests; retrying the same approved operation returns the existing order instead of reserving a second lunch.
+That credit policy belongs to the fictional delivery service. Poppy provides the conversation mechanics; it doesn’t decide who qualifies for a refund or give an agent permission to issue one.
 
-## What my agent would send
+## Connecting the account
 
-The inspector follows **Poppy 1.0** with **Operations v3**. It’s a local teaching simulation: OAuth, signatures, and restaurant responses are simulated, and no requests leave the demo.
+If I’ve already connected my delivery account and granted the necessary access, my agent can use it. Otherwise, the company requests authorization and I approve the scopes on its sign-in page: for example, reading order details and discussing a support case. The agent then continues the same conversation using an access token. My password isn’t part of the chat.
 
-My agent starts with `/.well-known/poppy.json`, which points to the restaurant’s OpenAPI description and conversation endpoint. Fields such as `item_id` and `pickup_at` belong to the restaurant’s API; Poppy doesn’t define a universal lunch-order schema.
+Being logged into the delivery website alone doesn’t grant my agent access. Nor does closing a conversation automatically revoke it: permissions have their own expiry and revocation rules. The demo’s consent button stands in for OAuth; no credentials or real accounts are involved.
 
-API requests carry a `Poppy-Session` header. In a real implementation, this is a signed JWT bound to the request’s method and URL, allowing the company to verify the agent’s session. Account access is separate: the order endpoint asks for the OAuth scope `orders:write`, which I grant through the restaurant’s own sign-in page. The demo’s “Allow demo access” button stands in for that flow.
+## What the protocol carries
 
-For orders, this restaurant also uses the optional [Operations extension](https://personalagentprotocol.org/docs/1.0/extensions/operations). It initially returns `403 approval_required` with an operation ID, a revision, the exact terms, and an expiry time. After I approve, my agent repeats the order request with a `Poppy-Approval` header naming that revision. Changed or expired terms require a new revision, while retries of a completed operation return its original result after authorization checks.
+The company advertises its agent endpoint in `/.well-known/poppy.json`. It can connect that endpoint to the support agent behind its website chat, with the same policies and integrations. The personal agent talks to it through Poppy instead of clicking through the chat widget.
 
-Companies choose which actions require this flow. An agent can also approve under standing instructions from its user; this example explicitly asks for my approval each time. The approval metadata reports how consent was obtained, rather than providing independent cryptographic proof of a human click.
+A conversation starts with `POST /poppy/conversations`. Later messages use its `/messages` endpoint, with `author.type: "agent"` identifying agent-written text. Requests include a signed `Poppy-Session` header and, when authorized, an access token. An accepted message gets a conversation ID; that acknowledgement doesn’t mean the task is done.
 
-The kitchen question takes another route: my agent sends a message to `/poppy/conversations`, marked `author.type: "agent"`, and reads the reply from the conversation’s events. That leaves room for questions that don’t fit a fixed API operation, while the company still applies its own policies.
+The personal agent reads `/events` using a cursor. A `wait` parameter supports long polling, so it can wait for updates without repeatedly posting the request. While the company finds a colleague, `handoff: "pending"` and `responder: "agent"` keep that distinction explicit. When someone joins, the state changes to `responder: "human"`, and their messages carry `author.type: "human"`. My agent can continue representing me in that same conversation.
 
-## What I’d use first
+The inspector shows these exchanges using [Poppy 1.0](https://personalagentprotocol.org/docs/1.0/spec). Everything is simulated locally, including the wait and outcome. [Marc Puig’s PoppyLab](https://poppylab.dev) inspired the interactive format.
 
-For me, a reliable daily menu would already be useful. I’d have my personal agent check it each weekday and send me the vegetarian options; scheduling that check is the personal agent’s job. Ordering could come later, once I trusted the permissions and approval flow.
+For the agents I build, I’d start by exposing an existing support task this way. The company still checks the account, applies its policies, and completes the work through its systems, while my personal agent handles the back-and-forth I would otherwise have to sit through.
 
-For the enterprise agents I build, I’d start with a task customers already ask us to complete and make that available to their personal agents. The account checks, business rules, and integrations still need to work, even if the customer never opens our chat window.
-
-The [full specification](https://personalagentprotocol.org/docs/1.0/spec) goes into the details, and [Sierra’s introduction](https://sierra.ai/blog/introducing-personal-agent-protocol) explains the background.
-
-**What would you let your personal agent handle today, and where would you still want it to ask you first?**
+**Which support conversation would you hand to your personal agent, and when would you still want it to bring you in?**
