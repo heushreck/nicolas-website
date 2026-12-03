@@ -5,16 +5,19 @@ const index = ref(0);
 const protocolOpen = ref(false);
 const messages = ref(null);
 const wire = ref(null);
+const actions = ref(null);
 const scene = computed(() => CONVERSATION[index.value]);
 const exchange = computed(() => scene.value.exchanges[scene.value.featuredExchange]);
 function go(value) {
   index.value = Math.max(0, Math.min(value, CONVERSATION.length - 1));
 }
 watch(index, async () => {
+  const focusInActions = actions.value?.contains(document.activeElement);
   protocolOpen.value = false;
   await nextTick();
   if (messages.value) messages.value.scrollTop = 0;
   if (wire.value) wire.value.scrollTop = 0;
+  if (focusInActions) actions.value.querySelector('.action-panel:not(.inactive) button')?.focus({ preventScroll: true });
 });
 </script>
 
@@ -27,29 +30,28 @@ watch(index, async () => {
         <div ref="messages" class="messages" role="log" aria-label="Messages in this part of the conversation" tabindex="0">
           <article v-for="(message, position) in scene.messages" :key="index + '-' + position" :class="['message', message.kind]"><span>{{ message.speaker }}</span><p>{{ message.text }}</p></article>
         </div>
-        <div :class="['action-panel', scene.actor]" :aria-label="scene.actor === 'human' ? 'Your action is needed' : 'No customer action needed'">
-          <template v-if="scene.id === 'connect'">
-            <span class="action-owner">Your action · Account permission</span>
-            <strong>Connect my delivery account</strong>
-            <p>My agent sends me a link to sign in and give it access.</p>
-            <div class="scopes"><code>orders:read</code> Read your order<br><code>support:write</code> Discuss the refund</div>
-          </template>
-          <template v-else-if="scene.id === 'question'">
-            <span class="action-owner">Your action · Reply to your agent</span>
-            <strong>Did you take a photo?</strong>
-            <p>Your agent needs this detail from you before it can continue.</p>
-          </template>
-          <template v-else-if="scene.actor === 'agent'">
-            <p>The agent waits for support and follows up with Alex.</p>
-          </template>
-          <template v-else>
-            <span class="action-owner">Your agent has finished</span>
-            <strong>You receive the confirmation</strong>
-            <p>The refund is issued; your agent closes the conversation.</p>
-          </template>
-          <div class="action-controls">
-            <button v-if="scene.next" :class="scene.actor === 'human' ? 'human-action' : 'demo-action'" @click="go(index + 1)">{{ scene.next }}</button>
-            <button v-else class="demo-action" @click="go(0)">Replay demo</button>
+        <div ref="actions" class="action-slot">
+          <div v-for="(part, position) in CONVERSATION" :key="part.id" :class="['action-panel', { inactive: position !== index }]" :inert="position !== index" :aria-hidden="position !== index" :aria-label="part.actor === 'human' ? 'Your action is needed' : 'No customer action needed'">
+            <div class="action-copy">
+              <template v-if="part.id === 'connect'">
+                <span class="action-owner">Your action · Connect account</span>
+                <p>My agent sends me a sign-in link so it can read my order and discuss the refund.</p>
+              </template>
+              <template v-else-if="part.id === 'question'">
+                <span class="action-owner">Your action · Reply to your agent</span>
+                <p>Your agent needs to know whether you took a photo before it can continue.</p>
+              </template>
+              <template v-else-if="part.actor === 'agent'">
+                <p>The agent waits for support and follows up with Alex.</p>
+              </template>
+              <template v-else>
+                <span class="action-owner">Your agent has finished</span>
+                <p>The refund is issued; your agent closes the conversation.</p>
+              </template>
+            </div>
+            <button class="next-action" @click="go(part.next ? index + 1 : 0)">
+              <span>{{ part.next || 'Replay demo' }}</span><span class="action-arrow" aria-hidden="true">{{ part.next ? '→' : '↻' }}</span>
+            </button>
           </div>
         </div>
       </div>
@@ -83,34 +85,31 @@ watch(index, async () => {
 .scene-intro h3 { display:flex; align-items:baseline; gap:12px; }
 .step-number { flex:none; font-size:1rem; font-variant-numeric:tabular-nums; color:#52645d; }
 .scene-intro p { font-size:1rem; color:#52645d; }
-.conversation-columns { display:grid; grid-template-columns:1fr 1fr; }
+.conversation-columns { display:grid; grid-template-columns:1.2fr 1fr; }
 .chat-panel,.protocol-panel { min-width:0; padding:20px; border-top:1px solid var(--line); }
 .protocol-panel { background:#112d28; color:#e4efdf; }
 .panel-label { font-size:1rem; font-weight:600; margin-bottom:14px; display:flex; gap:10px; justify-content:space-between; }
-.messages { height:355px; overflow:auto; padding:3px 8px 3px 3px; scrollbar-width:thin; }
-.message { margin:0 0 14px 14px; padding:12px; border-radius:10px; background:#e2ebdd; }
-.message>span { display:block; font-size:.9375rem; font-weight:600; margin-bottom:5px; }
-.message.company { background:#fffefa; border:1px solid #d5dece; margin-left:0; margin-right:14px; }
-.message.human { background:#fff1df; border:1px solid #d6b890; margin-left:0; margin-right:14px; }
+.messages { height:560px; overflow:auto; padding:3px 8px 3px 3px; scrollbar-width:thin; }
+.message { margin:0 0 10px 10px; padding:10px; border-radius:10px; background:#e2ebdd; }
+.message>span { display:block; font-size:.875rem; line-height:1.3; font-weight:600; margin-bottom:4px; }
+.support-demo .message p { font-size:1rem; line-height:1.4; }
+.message.company { background:#fffefa; border:1px solid #d5dece; margin-left:0; margin-right:10px; }
+.message.human { background:#fff1df; border:1px solid #d6b890; margin-left:0; margin-right:10px; }
 .message.you,.message.private { background:white; border:1px dashed #94a893; margin-left:0; }
 .message.private>span { color:#78502b; }
-.action-panel { display:flex; flex-direction:column; min-height:225px; margin-top:16px; padding:14px 16px; border-top:2px solid #aebdaf; background:#edf1e9; }
-.action-panel.human { border-top:3px solid #9a5829; background:#fff1df; }
-.action-panel.agent { min-height:0; }
-.action-owner { display:block; font-size:.875rem; font-weight:600; color:#52645d; margin-bottom:7px; }
-.action-panel.human .action-owner { color:#80451e; }
-.action-panel strong { display:block; font-size:1.125rem; font-weight:600; margin-bottom:6px; }
+/* Overlapping panels reserve the tallest action's space at every viewport size. */
+.action-slot { display:grid; margin-top:16px; border-top:2px solid #aebdaf; background:#edf1e9; }
+.action-panel { grid-area:1 / 1; display:flex; flex-direction:column; gap:16px; padding:16px; }
+.action-panel.inactive { visibility:hidden; pointer-events:none; }
+.action-copy { flex:1; }
+.action-owner { display:block; font-size:.875rem; font-weight:600; color:#52645d; margin-bottom:6px; }
 .action-panel p { font-size:1rem; line-height:1.4; }
-.scopes { font-size:.9375rem; line-height:1.6; margin-top:8px; }
-.scopes code { font-size:.75rem; background:transparent; color:inherit; padding:0; }
-.action-controls { display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; margin-top:auto; padding-top:14px; }
-.action-controls button { border-radius:5px; padding:8px 12px; font-size:1rem; line-height:1.3; }
-.human-action { background:#163e35; border:1px solid #163e35; color:white; font-weight:600; }
-.human-action:hover { background:#245e4e; }
-.demo-action { background:transparent; border:1px solid #68816b; color:var(--ink); }
+.next-action { display:flex; align-items:center; justify-content:space-between; gap:14px; width:100%; min-height:44px; margin-top:auto; padding:10px 14px; border:1px solid #163e35; border-radius:6px; background:#163e35; color:white; font-size:1rem; line-height:1.3; text-align:left; }
+.next-action:hover { background:#245e4e; }
+.action-arrow { flex:none; font-family:system-ui,sans-serif; font-size:1.25rem; line-height:1; }
 .protocol-toggle { display:none; }
 .support-demo .exchange-label { color:#bed1bc; font-size:1rem; margin-bottom:14px; }
-.wire { height:550px; overflow:auto; padding:2px 8px 4px 2px; scrollbar-width:thin; }
+.wire { height:660px; overflow:auto; padding:2px 8px 4px 2px; scrollbar-width:thin; }
 .support-demo .wire-note { color:#bed1bc; font-size:1rem; margin-bottom:16px; }
 .support-demo h4 { font-size:.9375rem; font-weight:600; color:#bed1bc; margin:18px 0 9px; }
 .wire pre { background:#0b211d; border:1px solid #3c5749; padding:12px; border-radius:7px; margin:0 0 16px; white-space:pre-wrap; }
@@ -128,14 +127,12 @@ watch(index, async () => {
   .protocol-details { display:none; padding:0 20px 20px; }
   .is-open .protocol-details { display:block; }
   .wire { height:auto; overflow:visible; padding:0; }
-  .action-panel { min-height:0; }
 }
 @media(max-width:600px) {
   .scene-intro,.chat-panel { padding:16px; }
   .protocol-toggle { padding:16px; }
   .protocol-details { padding:0 16px 16px; }
-  .messages { height:330px; }
+  .messages { height:440px; }
   .action-panel { padding:14px; }
-  .action-controls button { font-size:1rem; }
 }
 </style>
