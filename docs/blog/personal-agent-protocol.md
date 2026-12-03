@@ -1,6 +1,6 @@
 ---
 title: My soup leaked. Can my agent handle support?
-description: "A London food delivery, spilled pho, and a personal agent asking for a refund. Follow Poppy discovery, consent, messages and human handoff."
+description: "A London food delivery, spilled pho, and a personal agent asking for a refund. What if Deliveroo implemented Poppy?"
 aside: false
 pageClass: poppy-article
 head:
@@ -9,7 +9,7 @@ head:
       content: My soup leaked. Can my agent handle support? | Nicolas Neudeck
   - - meta
     - property: og:description
-      content: Follow a spilled-pho refund request through Poppy, with the messages and protocol visible at every step.
+      content: What if Deliveroo implemented Poppy? A spilled pho, a personal agent and a support conversation.
   - - meta
     - property: og:image
       content: https://nicolasneudeck.com/images/personal-agent-protocol.png
@@ -29,6 +29,8 @@ head:
 
 <script setup>
 import SupportDemo from '../../components/poppy/SupportDemo.vue'
+import DiscoveryExchange from '../../components/poppy/DiscoveryExchange.vue'
+import { INITIAL_MESSAGE } from '../../components/poppy/support-demo.mjs'
 import '../../components/poppy/article.css'
 </script>
 
@@ -36,36 +38,36 @@ import '../../components/poppy/article.css'
 
 # My soup leaked. Can my agent handle support?
 
-<p class="article-deck">A London delivery, a refund request, and an agent willing to wait on hold.</p>
-
-<nav class="article-shortcuts" aria-label="Jump into the article"><a href="#support-demo">Try the walkthrough</a><a href="#what-i-d-build">What I’d build</a></nav>
+<p class="article-deck">What if Deliveroo implemented the Personal Agent Protocol?</p>
 
 Should my personal agent have to introduce itself when it contacts customer support? At [Sierra](https://sierra.ai), I build agents that spend a lot of effort making conversations work for people, and I’m increasingly wondering what those conversations should look like when another agent turns up instead.
 
-I spent last summer in London, ordered quite a bit of food through different apps, and got more familiar with their support chatbots than I’d planned. So here’s the case I want to try: a pho arrives with its broth in the delivery bag rather than the container. Technically, the soup has been delivered. Dinner is more debatable.
+I spent last summer in London, ordered quite a bit of food through different apps, and got more familiar with their support chatbots than I’d planned. A pho with its broth in the delivery bag rather than the container is exactly the sort of thing I’d want my agent to sort out. Technically, the soup has been delivered. Dinner is more debatable.
 
-I’d like to tell my agent what happened and let it request a refund, including the questions and waiting that follow. [Poppy, the Personal Agent Protocol](https://personalagentprotocol.org/), gives it a way to find the company’s support agent and identify itself while acting for me. Sierra and Meta developed it with other industry partners; it covers APIs and websites too, but this example follows the conversation.
+I wanted to test what would happen **if Deliveroo implemented [Poppy, the Personal Agent Protocol](https://personalagentprotocol.org/)**. This is how I’d ask my agent for help in that hypothetical setup:
 
-<div class="try-note">Borough Delivery is fictional, as are the order, policy and outcome. Click through one refund request below; the technical traffic stays next to the conversation.</div>
+<figure class="agent-request-card" aria-label="My message to my personal agent"><figcaption>Me, to my personal agent</figcaption><p>{{ INITIAL_MESSAGE }}</p></figure>
 
-<SupportDemo />
+My agent would first fetch `/.well-known/poppy.json` from the company’s domain. Here’s the request and an example response, using `.example` addresses:
+
+<DiscoveryExchange />
 
 ## Read the FAQ, then ask for help
 
-My agent starts with the delivery company’s `/.well-known/poppy.json`. Here it finds both a public FAQ API and a support-agent endpoint. The FAQ explains how damaged-food claims are reviewed, but it can’t issue a refund, so the agent takes the conversational route advertised in the same file.
+In this setup, the company publishes its delivery and refund FAQs, read-only APIs for order data, the permissions it supports, and an endpoint for its support agent. The descriptions let my agent work out which route fits the request before it starts a conversation.
 
-There’s no universal “refund my pho” operation in Poppy. The delivery service supplies the policy and decides what its support agent can do. Poppy supplies the way to discover it, identify the personal agent and carry the conversation.
+The FAQ says a damaged-food refund needs support review. Reading order data could give my agent useful context, but neither that API nor the FAQ can resolve the claim. It uses the support endpoint in the same Poppy file and opens with “I’m Nicolas’s personal agent.”
 
-## The bits I still want control over
+Before discussing my order, support asks for account access. I approve `orders:read` and `support:write` on the company’s sign-in page, and my agent continues the conversation with an access token. If I’d already granted that access, it could carry on without asking again.
 
-Reading public guidance doesn’t need my account; reviewing my order does. I approve the requested access on the company’s sign-in page, and my agent continues using an access token. An existing grant could skip that step. Closing the chat doesn’t automatically revoke the grant.
+<SupportDemo />
 
-When support asks for a photo, my agent has to ask me because I haven’t supplied one. When a human joins, Poppy explicitly marks the responder as human, and my agent introduces itself again without opening a new case. I only get a refund update after support confirms it has been issued, with the expected arrival time included.
+The only other interruption here is the photo question. My agent knows which order I mean, but it can’t know whether I photographed the soup before clearing it up. Once I answer, it can explain that to support and wait for a colleague to review the request.
 
-## What I’d build
+When Alex joins, Poppy explicitly marks the responder as human. My agent introduces itself again and continues in the same conversation, with the history intact. It reports the refund only after support confirms it was issued, including the amount and expected arrival time. Closing the conversation doesn’t automatically revoke the account access I granted earlier.
 
-I’d expose the support agent we already have, with its account checks, policies and integrations, through a Poppy endpoint. Natural language still does useful work here: describing a leaking container doesn’t need a new API field for every possible dinner disaster. What I don’t need is to personally supervise every “please bear with me” while the company reviews it.
+I’d like to see companies adopt this because it would give those of us building support agents a way to design flows specifically for incoming personal agents. We could accept the order context up front, ask for missing details together, and return a clear outcome without making two agents work through a chat flow designed for a person. The same account checks, policies and integrations would still apply; I’d spend less time making an agent sound reassuring to another agent, and more time making sure it can actually help.
 
-The walkthrough follows [Poppy 1.0](https://personalagentprotocol.org/docs/1.0/spec); OAuth, signatures and all responses are simulated. [Marc Puig’s PoppyLab](https://poppylab.dev) inspired the interactive format.
+This experiment follows [Poppy 1.0](https://personalagentprotocol.org/docs/1.0/spec), developed by Sierra, Meta and other industry partners. The messages, account connection and refund are simulated locally. [Marc Puig’s PoppyLab](https://poppylab.dev) inspired the interactive format.
 
-**Would you let your agent handle this conversation, and would you expect it to say who it is?**
+**If you were building the company’s support agent, what would you change when the customer sends their own agent?**
