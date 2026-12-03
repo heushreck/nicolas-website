@@ -1,15 +1,15 @@
 [
   {
     "id": "personal-agent-protocol",
-    "title": "Could my agent handle the support chat?",
+    "title": "My soup leaked. Can my agent handle support?",
     "image": "/images/personal-agent-protocol.png",
     "tags": [
       "AI Agents",
       "Poppy",
       "Personal Agent Protocol"
     ],
-    "shortDescription": "An interactive agent-to-agent support conversation: grant access, answer follow-up questions, and let your agent wait for a human.",
-    "date": "2026-12-01"
+    "shortDescription": "A spilled pho, a refund request, and a personal agent doing the follow-up. Click through the conversation and the Poppy messages behind it.",
+    "date": "2026-12-03"
   },
   {
     "id": "json-editing-with-llms",
