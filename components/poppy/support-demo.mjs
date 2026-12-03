@@ -148,10 +148,10 @@ export const WALKTHROUGH = buildWalkthrough();
 // Four reading-sized scenes reuse the protocol history without replaying requests.
 export function conversationScenes(steps = WALKTHROUGH) {
   const groups = [
-    { id: 'connect', title: 'Connect the account', ids: ['introduce', 'consent'], next: 'Allow access', note: 'The agent introduces itself. Support asks for orders:read and support:write before reviewing my account.', selected: 0 },
-    { id: 'question', title: 'Answer one question', ids: ['details'], next: 'Reply: I didn’t take a photo', note: 'With access granted, my agent supplies the order details. It asks me for the one thing it doesn’t know.', selected: 1 },
-    { id: 'review', title: 'Wait for support', ids: ['waiting', 'human', 'review'], next: 'Read the decision', note: 'My agent explains there is no photo, waits for a colleague and continues with Alex in the same conversation.', selected: 3 },
-    { id: 'result', title: 'Receive the confirmation', ids: ['refund'], next: null, note: 'Support confirms the refund was issued. My agent reports the amount and timing, then closes the conversation.', selected: 0 },
+    { id: 'connect', title: 'Connect the account', ids: ['introduce', 'consent'], actor: 'human', next: 'Allow access', note: 'The agent introduces itself. Support asks for orders:read and support:write before reviewing my account.', selected: 0 },
+    { id: 'question', title: 'Answer one question', ids: ['details'], actor: 'human', next: 'Send: I didn’t take a photo', note: 'With access granted, my agent supplies the order details. It asks me for the one thing it doesn’t know.', selected: 1 },
+    { id: 'review', title: 'Wait for support', ids: ['waiting', 'human', 'review'], actor: 'agent', next: 'Show the outcome', note: 'My agent explains there is no photo, waits for a colleague and continues with Alex in the same conversation.', selected: 3 },
+    { id: 'result', title: 'Receive the confirmation', ids: ['refund'], actor: 'done', next: null, note: 'Support confirms the refund was issued. My agent reports the amount and timing, then closes the conversation.', selected: 0 },
   ];
   let previous = steps.find(item => item.id === 'request').messages.length;
   return groups.map(group => {
@@ -164,24 +164,3 @@ export function conversationScenes(steps = WALKTHROUGH) {
 }
 export const CONVERSATION = conversationScenes();
 export const INITIAL_MESSAGE = WALKTHROUGH[0].messages[0].text;
-export const DISCOVERY_TEXT = [
-  '{',
-  '  "protocol_version": "1.0",',
-  '  "organization": ' + JSON.stringify(DISCOVERY.organization) + ',',
-  '  "auth": { "scopes": {',
-  ...Object.entries(DISCOVERY.auth.scopes).map(([key, value], i, all) => '    ' + JSON.stringify(key) + ': ' + JSON.stringify(value) + (i < all.length - 1 ? ',' : '')),
-  '  } },',
-  '  "apis": [',
-  ...DISCOVERY.apis.flatMap((api, i, all) => [
-    '    { "type": "openapi",',
-    '      "url": ' + JSON.stringify(api.url) + ',',
-    '      "description": ' + JSON.stringify(api.description) + ' }' + (i < all.length - 1 ? ',' : ''),
-  ]),
-  '  ],',
-  '  "agent": { "protocols": [{',
-  '    "type": "poppy",',
-  '    "endpoint": ' + JSON.stringify(DISCOVERY.agent.protocols[0].endpoint) + ',',
-  '    "description": ' + JSON.stringify(DISCOVERY.agent.protocols[0].description),
-  '  }] }',
-  '}',
-].join('\n');

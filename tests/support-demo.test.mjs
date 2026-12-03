@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { WALKTHROUGH, buildWalkthrough, DISCOVERY, HELP_API, FAQS, COMPANY, CONVERSATION, DISCOVERY_TEXT } from '../components/poppy/support-demo.mjs';
+import { readFileSync } from 'node:fs';
+import { WALKTHROUGH, buildWalkthrough, DISCOVERY, HELP_API, FAQS, COMPANY, CONVERSATION } from '../components/poppy/support-demo.mjs';
 const step = id => WALKTHROUGH.find(item => item.id === id);
 const exchanges = WALKTHROUGH.flatMap(item => item.exchanges);
 const posts = exchanges.filter(item => item.request.method === 'POST');
@@ -125,9 +126,17 @@ test('four conversation scenes preserve consent, user input, handoff and outcome
   assert.deepEqual(CONVERSATION.flatMap(scene => scene.messages), expected);
 });
 
-test('the compact discovery example is valid JSON and uses only example hosts', () => {
-  assert.deepEqual(JSON.parse(DISCOVERY_TEXT), DISCOVERY);
+test('the article’s Markdown discovery example matches the demo and uses only example hosts', () => {
+  const article = readFileSync(new URL('../docs/blog/personal-agent-protocol.md', import.meta.url), 'utf8');
+  const discovery = article.match(/```json\n([\s\S]*?)\n```/)[1];
+  assert.deepEqual(JSON.parse(discovery), DISCOVERY);
   const urls = [COMPANY, ...DISCOVERY.apis.map(api => api.url), ...DISCOVERY.agent.protocols.map(agent => agent.endpoint)];
   for (const url of urls) assert.ok(new URL(url).hostname.endsWith('.example'));
   assert.equal(DISCOVERY.apis.length, 2);
+});
+
+test('only account consent and the missing photo require the customer to act', () => {
+  assert.deepEqual(CONVERSATION.filter(scene => scene.actor === 'human').map(scene => scene.id), ['connect', 'question']);
+  assert.equal(CONVERSATION.find(scene => scene.id === 'review').actor, 'agent');
+  assert.equal(CONVERSATION.at(-1).actor, 'done');
 });

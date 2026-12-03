@@ -29,16 +29,14 @@ head:
 
 <script setup>
 import SupportDemo from '../../components/poppy/SupportDemo.vue'
-import DiscoveryExchange from '../../components/poppy/DiscoveryExchange.vue'
+import Hero from '../../components/Hero.vue'
 import { INITIAL_MESSAGE } from '../../components/poppy/support-demo.mjs'
 import '../../components/poppy/article.css'
 </script>
 
-<div class="article-eyebrow">Personal Agent Protocol · 3 December 2026</div>
-
 # My soup leaked. Can my agent handle support?
 
-<p class="article-deck">What if Deliveroo implemented the Personal Agent Protocol?</p>
+<Hero title="" subtitle="December 3, 2026" />
 
 Should my personal agent have to introduce itself when it contacts customer support? At [Sierra](https://sierra.ai), I build agents that spend a lot of effort making conversations work for people, and I’m increasingly wondering what those conversations should look like when another agent turns up instead.
 
@@ -48,9 +46,39 @@ I wanted to test what would happen **if Deliveroo implemented [Poppy, the Person
 
 <figure class="agent-request-card" aria-label="My message to my personal agent"><figcaption>Me, to my personal agent</figcaption><p>{{ INITIAL_MESSAGE }}</p></figure>
 
-My agent would first fetch `/.well-known/poppy.json` from the company’s domain. Here’s the request and an example response, using `.example` addresses:
+My agent would first fetch `/.well-known/poppy.json` from the company’s domain. Here’s what that exchange could look like:
 
-<DiscoveryExchange />
+**My agent requests**
+
+```http
+GET https://deliveroo.example/.well-known/poppy.json
+```
+
+**The company responds**
+
+```json
+{
+  "protocol_version": "1.0",
+  "organization": { "name": "Deliveroo", "domain": "deliveroo.example" },
+  "auth": { "scopes": {
+    "orders:read": "Read your order details",
+    "support:write": "Discuss a support case and request a refund"
+  } },
+  "apis": [
+    { "type": "openapi",
+      "url": "https://deliveroo.example/help/openapi.json",
+      "description": "Public delivery and refund FAQs" },
+    { "type": "openapi",
+      "url": "https://deliveroo.example/orders/openapi.json",
+      "description": "Read order details and delivery status" }
+  ],
+  "agent": { "protocols": [{
+    "type": "poppy",
+    "endpoint": "https://deliveroo.example/poppy/conversations",
+    "description": "Order support and damaged-food refund reviews"
+  }] }
+}
+```
 
 ## Read the FAQ, then ask for help
 
