@@ -40,7 +40,9 @@ import '../../components/poppy/article.css'
 
 Should my personal agent have to introduce itself when it contacts customer support? At [Sierra](https://sierra.ai), I build agents that spend a lot of effort making conversations work for people, and I’m increasingly wondering what those conversations should look like when another agent turns up instead.
 
-I spent last summer in London, ordered quite a bit of food through different apps, and got more familiar with their support chatbots than I’d planned. A pho with its broth in the delivery bag rather than the container is exactly the sort of thing I’d want my agent to sort out. Technically, the soup has been delivered. Dinner is more debatable.
+I spent last summer in London getting to know the team at Sierra’s European headquarters, and ordered quite a bit of food through different apps. My favourite meal is pho, which isn’t the easiest thing to deliver, and it arrived spilled more often than I would have liked. That meant getting familiar with customer support chats and filling out refund forms.
+
+I started wondering whether I could hand that task to my personal agent, and how it would talk to a company’s customer support. It could take over a browser and use the same chat I do, but what if there were a better way?
 
 [Poppy, the Personal Agent Protocol](https://personalagentprotocol.org/), is an open standard that [Sierra is developing with Meta and other industry partners](https://sierra.ai/blog/introducing-personal-agent-protocol). I wanted to see how it would work if my delivery service adopted it, starting with a request I’d happily delegate:
 
