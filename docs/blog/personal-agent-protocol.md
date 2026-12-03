@@ -42,7 +42,7 @@ Should my personal agent have to introduce itself when it contacts customer supp
 
 I spent last summer in London, ordered quite a bit of food through different apps, and got more familiar with their support chatbots than I’d planned. A pho with its broth in the delivery bag rather than the container is exactly the sort of thing I’d want my agent to sort out. Technically, the soup has been delivered. Dinner is more debatable.
 
-I wanted to test what would happen **if Deliveroo implemented [Poppy, the Personal Agent Protocol](https://personalagentprotocol.org/)**. This is how I’d ask my agent for help in that hypothetical setup:
+I wanted to test what would happen if Deliveroo implemented [Poppy, the Personal Agent Protocol](https://personalagentprotocol.org/), an open standard [Sierra is developing with Meta and other industry partners](https://sierra.ai/blog/introducing-personal-agent-protocol). This is how I’d ask my agent for help in that hypothetical setup:
 
 <figure class="agent-request-card" aria-label="My message to my personal agent"><figcaption>Me, to my personal agent</figcaption><p>{{ INITIAL_MESSAGE }}</p></figure>
 
@@ -86,7 +86,7 @@ In this setup, the company publishes its delivery and refund FAQs, read-only API
 
 The FAQ says a damaged-food refund needs support review. Reading order data could give my agent useful context, but neither that API nor the FAQ can resolve the claim. It uses the support endpoint in the same Poppy file and opens with “I’m Nicolas’s personal agent.”
 
-Before discussing my order, support asks for account access. I approve `orders:read` and `support:write` on the company’s sign-in page, and my agent continues the conversation with an access token. If I’d already granted that access, it could carry on without asking again.
+If my personal agent already has access to my Deliveroo account, it can carry on. Otherwise, it messages me with a link to sign in and let it read my order details and discuss the refund (`orders:read` and `support:write`). Once I’ve connected the account, it picks up where it left off.
 
 <SupportDemo />
 
@@ -96,6 +96,6 @@ When Alex joins, Poppy explicitly marks the responder as human. My agent introdu
 
 I’d like to see companies adopt this because it would give those of us building support agents a way to design flows specifically for incoming personal agents. We could accept the order context up front, ask for missing details together, and return a clear outcome without making two agents work through a chat flow designed for a person. The same account checks, policies and integrations would still apply; I’d spend less time making an agent sound reassuring to another agent, and more time making sure it can actually help.
 
-This experiment follows [Poppy 1.0](https://personalagentprotocol.org/docs/1.0/spec), developed by Sierra, Meta and other industry partners. The messages, account connection and refund are simulated locally. [Marc Puig’s PoppyLab](https://poppylab.dev) inspired the interactive format.
+This experiment follows [Poppy 1.0](https://personalagentprotocol.org/docs/1.0/spec). The messages, account connection and refund are simulated locally. [Marc Puig’s PoppyLab](https://poppylab.dev) inspired the interactive format.
 
 **If you were building the company’s support agent, what would you change when the customer sends their own agent?**

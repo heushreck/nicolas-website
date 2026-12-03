@@ -96,6 +96,7 @@ export function buildWalkthrough() {
   company('I can help review that. Please connect Nicolas’s account before we discuss his order.');
   record('authorization', { error: 'insufficient_scope', scope: 'orders:read support:write' });
   read('Account access requested', 'The conversation stays open. This authorization event requests the scopes needed to review the order; the initial message was already accepted.');
+  show('My agent → me', 'I need access to your Deliveroo account to discuss this order. Please use the sign-in link to connect it and let me request the refund.', 'private');
   step('introduce');
 
   step('consent');
@@ -148,10 +149,10 @@ export const WALKTHROUGH = buildWalkthrough();
 // Four reading-sized scenes reuse the protocol history without replaying requests.
 export function conversationScenes(steps = WALKTHROUGH) {
   const groups = [
-    { id: 'connect', title: 'Connect the account', ids: ['introduce', 'consent'], actor: 'human', next: 'Allow access', note: 'The agent introduces itself. Support asks for orders:read and support:write before reviewing my account.', selected: 0 },
-    { id: 'question', title: 'Answer one question', ids: ['details'], actor: 'human', next: 'Send: I didn’t take a photo', note: 'With access granted, my agent supplies the order details. It asks me for the one thing it doesn’t know.', selected: 1 },
-    { id: 'review', title: 'Wait for support', ids: ['waiting', 'human', 'review'], actor: 'agent', next: 'Show the outcome', note: 'My agent explains there is no photo, waits for a colleague and continues with Alex in the same conversation.', selected: 3 },
-    { id: 'result', title: 'Receive the confirmation', ids: ['refund'], actor: 'done', next: null, note: 'Support confirms the refund was issued. My agent reports the amount and timing, then closes the conversation.', selected: 0 },
+    { id: 'connect', title: 'Connect the account', ids: ['introduce', 'consent'], actor: 'human', next: 'Sign in and allow access', note: 'My agent can reuse access I’ve already granted. Here, it needs to ask me to connect Deliveroo first.', featuredExchange: 0 },
+    { id: 'question', title: 'Answer one question', ids: ['details'], actor: 'human', next: 'Send: I didn’t take a photo', note: 'With access granted, my agent supplies the order details. It asks me for the one thing it doesn’t know.', featuredExchange: 1 },
+    { id: 'review', title: 'Wait for support', ids: ['waiting', 'human', 'review'], actor: 'agent', next: 'Show the outcome', note: 'My agent explains there is no photo, waits for a colleague and continues with Alex in the same conversation.', featuredExchange: 3 },
+    { id: 'result', title: 'Receive the confirmation', ids: ['refund'], actor: 'done', next: null, note: 'Support confirms the refund was issued. My agent reports the amount and timing, then closes the conversation.', featuredExchange: 0 },
   ];
   let previous = steps.find(item => item.id === 'request').messages.length;
   return groups.map(group => {

@@ -26,6 +26,7 @@ test('public FAQs do not need customer permission; account access follows consen
   assert.deepEqual(step('details').scopes, ['orders:read', 'support:write']);
   assert.ok(step('details').exchanges[1].request.headers.Authorization);
   assert.equal(posts[0].request.headers.Authorization, undefined);
+  assert.ok(step('introduce').messages.some(message => message.kind === 'private' && message.text.includes('sign-in link')));
 });
 
 test('the personal agent identifies itself and never labels its prose as human-authored', () => {
@@ -121,7 +122,7 @@ test('four conversation scenes preserve consent, user input, handoff and outcome
   for (const scene of CONVERSATION.slice(0, -1)) assert.equal(scene.outcome, null);
   assert.equal(CONVERSATION.at(-1).outcome.status, 'issued');
   assert.equal(CONVERSATION.at(-1).closed, true);
-  for (const scene of CONVERSATION) assert.ok(scene.exchanges[scene.selected]);
+  for (const scene of CONVERSATION) assert.ok(scene.exchanges[scene.featuredExchange]);
   const expected = WALKTHROUGH.at(-1).messages.slice(1);
   assert.deepEqual(CONVERSATION.flatMap(scene => scene.messages), expected);
 });
