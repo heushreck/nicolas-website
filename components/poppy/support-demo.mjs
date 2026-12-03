@@ -1,9 +1,9 @@
 // A scripted, local walkthrough. No HTTP, credentials, or model calls.
-export const COMPANY = 'https://deliveroo.example';
+export const COMPANY = 'https://delivery.example';
 export const SPEC = 'https://personalagentprotocol.org/docs/1.0/spec';
 export const DISCOVERY = {
   protocol_version: '1.0',
-  organization: { name: 'Deliveroo', domain: 'deliveroo.example' },
+  organization: { name: 'Delivery service', domain: 'delivery.example' },
   auth: { scopes: { 'orders:read': 'Read your order details', 'support:write': 'Discuss a support case and request a refund' } },
   apis: [
     { type: 'openapi', url: `${COMPANY}/help/openapi.json`, description: 'Public delivery and refund FAQs' },
@@ -12,7 +12,7 @@ export const DISCOVERY = {
   agent: { protocols: [{ type: 'poppy', endpoint: `${COMPANY}/poppy/conversations`, description: 'Order support and damaged-food refund reviews' }] },
 };
 export const HELP_API = {
-  openapi: '3.0.3', info: { title: 'Deliveroo help', version: '1.0.0' }, servers: [{ url: COMPANY }],
+  openapi: '3.0.3', info: { title: 'Delivery service help', version: '1.0.0' }, servers: [{ url: COMPANY }],
   paths: { '/help/faqs': { get: { operationId: 'readDeliveryFAQs', summary: 'Read public delivery and refund guidance', security: [], responses: { 200: { description: 'Delivery FAQs', content: { 'application/json': { schema: { type: 'object', properties: { faqs: { type: 'array', items: { type: 'object', properties: { question: { type: 'string' }, answer: { type: 'string' } }, required: ['question', 'answer'] } } }, required: ['faqs'] } } } } } } } },
 };
 export const FAQS = { faqs: [
@@ -46,7 +46,7 @@ export function buildWalkthrough() {
     const message = { id: `company_${state.events.length + 1}`, role: 'company', author: human ? { type: 'human', name: 'Alex', id: 'rep_alex' } : { type: 'agent' },
       ...(!human ? { as_of_request: state.lastRequest } : {}), text, ...(data ? { data } : {}) };
     record('message', { message });
-    show(human ? 'Alex · human support' : 'Deliveroo · support agent', text, human ? 'human' : 'company');
+    show(human ? 'Alex · human support' : 'Delivery service · support agent', text, human ? 'human' : 'company');
     state.working = false;
   }
   function change(values) {
@@ -79,7 +79,7 @@ export function buildWalkthrough() {
     exchanges = [];
   }
 
-  show('Me', 'My pho arrived with the broth spilled into the bag. Please ask Deliveroo for a refund for order BD-1042, back to my original payment method.', 'you');
+  show('Me', 'My pho arrived with the broth spilled into the bag. Please ask my delivery service for a refund for order BD-1042, back to my original payment method.', 'you');
   step('request', { localPayload: { instruction: 'Request a refund to the original payment method', order_id: 'BD-1042', issue: 'Pho broth leaked into the bag', photo_available: null } });
 
   trace('poppy.json', 'The company advertises a public help API and a support conversation endpoint. These are standard Poppy discovery fields; the service and its policies are fictional.',
@@ -88,7 +88,7 @@ export function buildWalkthrough() {
 
   trace('API description', 'The OpenAPI document describes one read-only operation. security:[] means no customer OAuth grant is needed. There is no refund operation in this API.',
     { method: 'GET', url: DISCOVERY.apis[0].url }, { status: 200, body: HELP_API }, '7-apis');
-  trace('Delivery FAQs', 'FAQ content and its JSON shape belong to Deliveroo, not Poppy. The guidance calls for support review; poppy.json already supplied that agent’s endpoint.',
+  trace('Delivery FAQs', 'FAQ content and its JSON shape belong to the delivery service, not Poppy. The guidance calls for support review; poppy.json already supplied that agent’s endpoint.',
     request('GET', '/help/faqs'), { status: 200, body: FAQS }, '7-apis');
   step('faqs');
 
@@ -96,14 +96,14 @@ export function buildWalkthrough() {
   company('I can help review that. Please connect Nicolas’s account before we discuss his order.');
   record('authorization', { error: 'insufficient_scope', scope: 'orders:read support:write' });
   read('Account access requested', 'The conversation stays open. This authorization event requests the scopes needed to review the order; the initial message was already accepted.');
-  show('My agent → me', 'I need access to your Deliveroo account to discuss this order. Please use the sign-in link to connect it and let me request the refund.', 'private');
+  show('My agent → me', 'I need access to your delivery account to discuss this order. Please use the sign-in link to connect it and let me request the refund.', 'private');
   step('introduce');
 
   step('consent');
 
   state.scopes = ['orders:read', 'support:write'];
   trace('Simulated OAuth result', 'OAuth discovery, sign-in, PKCE and token exchange are represented here, not implemented. Permission lifetime is separate from the conversation.',
-    { simulation: 'Nicolas approved the two scopes on Deliveroo’s sign-in page' },
+    { simulation: 'Nicolas approved the two scopes on the delivery service’s sign-in page' },
     { simulation: 'The personal agent receives tokens', access_token: '<approved access token>', refresh_token: '<refresh token>', scope: state.scopes.join(' ') }, '42-direct-sign-in');
   send('Access is connected. The order is BD-1042: one beef pho, £18.90 including fees. Nicolas says the broth leaked into the delivery bag. Please review a refund to the original payment method.');
   company('I found BD-1042 and the £18.90 total. Do you have a photo of the damaged delivery?');
@@ -113,7 +113,7 @@ export function buildWalkthrough() {
 
   show('Me → my agent', 'No, I’d already cleared it up.', 'you');
   send('Nicolas says he had already cleared it up and did not take a photo. Can a colleague review the request without one?');
-  company('Yes. Under our policy, a colleague reviews damaged-food requests without a photo. I’ll ask someone to join this conversation.');
+  company('Yes. Under our policy, a human colleague needs to review damaged-food requests without a photo. I’ll ask someone to join this conversation.');
   change({ handoff: 'pending' });
   read('Handoff requested', 'The company agent starts the handoff. Its photo-review policy is fictional business policy, not a rule imposed by Poppy.');
   state.time += 30000;
@@ -135,7 +135,7 @@ export function buildWalkthrough() {
   company('I’ve issued a full £18.90 refund to the original payment method. It should appear in 3–5 business days. Reference RF-1042.', { refund_id: 'RF-1042', amount: '18.90', currency: 'GBP', status: 'issued', destination: 'original_payment_method', expected_business_days: '3–5' });
   read('Refund issued', 'The company confirms issuance, not arrival in the bank account. Refund fields are company data carried in message.data; Poppy does not define a universal refund schema.');
   state.outcome = { status: 'issued', amount: '18.90', currency: 'GBP' };
-  show('My agent → me', 'Deliveroo has issued the full £18.90 refund to your original payment method. It should arrive in 3–5 business days. Reference RF-1042.', 'private');
+  show('My agent → me', 'Your delivery service has issued the full £18.90 refund to your original payment method. It should arrive in 3–5 business days. Reference RF-1042.', 'private');
   const id = `request_${++state.requestNumber}`;
   trace('Close the conversation', 'The agent has read the result and working:false before closing. Closure does not revoke the OAuth grant.',
     request('POST', `/poppy/conversations/${state.conversationId}/close`, { id }), { status: 202, body: { conversation_id: state.conversationId } }, '812-closing');
@@ -149,9 +149,9 @@ export const WALKTHROUGH = buildWalkthrough();
 // Four reading-sized scenes reuse the protocol history without replaying requests.
 export function conversationScenes(steps = WALKTHROUGH) {
   const groups = [
-    { id: 'connect', title: 'Connect the account', ids: ['introduce', 'consent'], actor: 'human', next: 'Sign in and allow access', note: 'My agent can reuse access I’ve already granted. Here, it needs to ask me to connect Deliveroo first.', featuredExchange: 0 },
+    { id: 'connect', title: 'Connect the account', ids: ['introduce', 'consent'], actor: 'human', next: 'Sign in and allow access', note: 'My agent can reuse access I’ve already granted. Here, it needs to ask me to connect my delivery account first.', featuredExchange: 0 },
     { id: 'question', title: 'Answer one question', ids: ['details'], actor: 'human', next: 'Send: I didn’t take a photo', note: 'With access granted, my agent supplies the order details. It asks me for the one thing it doesn’t know.', featuredExchange: 1 },
-    { id: 'review', title: 'Wait for support', ids: ['waiting', 'human', 'review'], actor: 'agent', next: 'Show the outcome', note: 'My agent explains there is no photo, waits for a colleague and continues with Alex in the same conversation.', featuredExchange: 3 },
+    { id: 'review', title: 'Wait for support', ids: ['waiting', 'human', 'review'], actor: 'agent', next: 'Continue', note: 'My agent explains there is no photo, waits for a colleague and continues with Alex in the same conversation.', featuredExchange: 3 },
     { id: 'result', title: 'Receive the confirmation', ids: ['refund'], actor: 'done', next: null, note: 'Support confirms the refund was issued. My agent reports the amount and timing, then closes the conversation.', featuredExchange: 0 },
   ];
   let previous = steps.find(item => item.id === 'request').messages.length;
