@@ -1,14 +1,14 @@
 [
   {
     "id": "personal-agent-protocol",
-    "title": "My soup leaked. Can my agent handle support?",
-    "image": "/images/personal-agent-protocol.png",
+    "title": "My soup spilled. Can my personal agent handle a support request?",
+    "image": "/images/personal-agent-protocol-poppy.png",
     "tags": [
       "AI Agents",
       "Poppy",
       "Personal Agent Protocol"
     ],
-    "shortDescription": "What if Deliveroo implemented Poppy? A spilled pho, a personal agent and a support conversation, with the requests and responses alongside.",
+    "shortDescription": "What if my delivery service implemented Poppy? A spilled pho, a personal agent and a support conversation, with the requests and responses alongside.",
     "date": "2026-12-03"
   },
   {
