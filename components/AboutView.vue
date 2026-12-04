@@ -6,7 +6,7 @@
                     <img src="/images/profile_picture2.jpg" alt="Nicolas Neudeck">
                 </div>
                 <div class="text">
-                    <p>I'm an AI engineer focused on building agentic systems and the infrastructure that runs them. Over the past decade — at E.ON, Amazon, BCG X, and most recently as a founding engineer at superglue — I've worked across the stack on real-time data pipelines, GenAI applications at scale, and cloud architecture supporting millions of requests. From June 2026, I'm joining Sierra to build conversational AI agents. I care about scalable systems, code quality, and shipping software that holds up under real-world load. Outside of work, I'm part of the Munich data science community, enjoy hackathons, and am drawn to entrepreneurship.</p>
+                    <p>I'm an Agent Engineer at Sierra, focused on building agentic systems and the infrastructure that runs them. Over the past decade — at E.ON, Amazon, BCG X, and most recently as a founding engineer at superglue — I've worked across the stack on real-time data pipelines, GenAI applications at scale, and cloud architecture supporting millions of requests. I care about scalable systems, code quality, and shipping software that holds up under real-world load. Outside of work, I'm part of the Munich data science community, enjoy hackathons, and am drawn to entrepreneurship.</p>
                 </div>
             </div>
             <h2 class="heading">Curriculum Vitae</h2>
@@ -14,11 +14,11 @@
             <ol class="ordered-list">
                 <li class="list-item">
                     <div class="circle"></div>
-                    <time class="time">Starting June 2026</time>
-                    <h3 class="h3">Member of Technical Staff at Sierra</h3>
+                    <time class="time">June 2026 - Present</time>
+                    <h3 class="h3">Agent Engineer at Sierra</h3>
                     <ul class="ul">
                         <li>Building conversational AI agents.</li>
-                        <li>Joining as Sierra's first German hire to help build out the Munich office and partner with GTM across DACH.</li>
+                        <li>Joined as Sierra's first German hire to help build out the Munich office and partner with GTM across DACH.</li>
                     </ul>
                 </li>
                 <li class="list-item">
