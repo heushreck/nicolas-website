@@ -12,7 +12,7 @@ head:
       content: What if my delivery service implemented Poppy? A spilled pho, a personal agent and a support conversation.
   - - meta
     - property: og:image
-      content: https://nicolasneudeck.com/images/personal-agent-protocol.png
+      content: https://nicolasneudeck.com/images/personal-agent-protocol-poppy.png
   - - meta
     - property: og:url
       content: https://nicolasneudeck.com/blog/personal-agent-protocol
@@ -24,7 +24,7 @@ head:
       content: summary_large_image
   - - meta
     - name: twitter:image
-      content: https://nicolasneudeck.com/images/personal-agent-protocol.png
+      content: https://nicolasneudeck.com/images/personal-agent-protocol-poppy.png
 ---
 
 <script setup>
